@@ -1,18 +1,16 @@
-# Roblox Code Hunter — Phase 2
+# Roblox Code Hunter — Phase 2.1 hotfix
 
-This version connects the GitHub Pages frontend to Supabase with a browser-safe publishable key.
+This hotfix removes the static Phase 1 sample-results disclaimer, changes the header's initial status to CONNECTING DATABASE, and adds cache-busting version parameters to the Supabase configuration and app scripts.
 
-## Upload/replace in the repository root
+## Replace in GitHub repository root
 - index.html
 - app.js
 - supabase-config.js
 
-Keep styles.css unchanged. Keep `supabase/schema.sql` in the repository.
+Keep `styles.css` and `supabase/schema.sql`.
 
 ## Security
-The configured key is a Supabase publishable key intended for browser use. Never put a service_role or secret API key in frontend code or GitHub. RLS policies and database grants control access.
+The frontend uses a Supabase publishable key. Never put a service_role or secret key in frontend code. Database access remains controlled by grants and RLS.
 
-If browser requests return 401/403, run `supabase/permissions.sql` in Supabase SQL Editor. It grants SELECT only; RLS remains active.
-
-## Current capability
-Search reads existing game and code rows from Supabase. It does not yet crawl blogs/Reddit or independently redeem/test codes. Keep codes unverified until there is reliable redemption evidence.
+## Current functionality
+The browser searches existing rows in `games` and `redeem_codes` and displays related `code_sources`. It does not yet crawl Reddit/blogs or verify codes by redeeming them.
