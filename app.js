@@ -219,9 +219,11 @@ async function searchGame(name) {
 
   if (!term) {
     notify("Enter a game name to start your search.");
-    input.focus();
+    if (input) input.focus();
     return;
   }
+
+  if (!results || !list || !title) return;
 
   title.innerHTML = `${escapeHtml(term.toUpperCase())} <span>CODES</span>`;
 
@@ -330,6 +332,47 @@ function showUrlProcessingMessage(message, type = "loading") {
   `;
 }
 
+function showAlreadyRegistered(data) {
+  if (!urlProcessResult) return;
+
+  const gameName = data.game || "This Roblox game";
+
+  urlProcessResult.hidden = false;
+
+  urlProcessResult.innerHTML = `
+    <div class="code-item">
+      <div class="code-token">GAME ALREADY REGISTERED</div>
+      <div class="code-desc">
+        <strong>${escapeHtml(gameName)}</strong>
+        <small class="code-meta">
+          Place ID: ${escapeHtml(data.place_id)} · Universe ID: ${escapeHtml(data.universe_id)}
+        </small>
+      </div>
+    </div>
+
+    <div class="code-item">
+      <div class="code-desc">
+        This game is already available in our database. You don't need to submit this URL again.
+        <small class="code-meta">
+          No new research was started. Existing code records remain available for search.
+        </small>
+      </div>
+      <button class="copy-button" type="button" id="searchExistingGame">
+        SEARCH ${escapeHtml(gameName.toUpperCase())}
+      </button>
+    </div>
+  `;
+
+  const searchButton = document.getElementById("searchExistingGame");
+
+  if (searchButton) {
+    searchButton.addEventListener("click", () => {
+      if (input) input.value = gameName;
+      searchGame(gameName);
+    });
+  }
+}
+
 function showUrlProcessingSuccess(data) {
   if (!urlProcessResult) return;
 
@@ -388,7 +431,7 @@ function showUrlProcessingSuccess(data) {
 
   if (viewButton) {
     viewButton.addEventListener("click", () => {
-      input.value = gameName;
+      if (input) input.value = gameName;
       searchGame(gameName);
     });
   }
@@ -449,13 +492,15 @@ async function processRobloxUrl(rawUrl) {
   }
 
   showUrlProcessingMessage(
-    "Identifying Roblox game and searching for code discoveries..."
+    "Identifying Roblox game and checking the Code Hunter database..."
   );
 
-  urlProcessResult.scrollIntoView({
-    behavior: "smooth",
-    block: "center"
-  });
+  if (urlProcessResult) {
+    urlProcessResult.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  }
 
   try {
     const response = await fetch(
@@ -500,8 +545,14 @@ async function processRobloxUrl(rawUrl) {
       return;
     }
 
-    showUrlProcessingSuccess(data);
+    // Duplicate game: show search instruction, never show research statistics.
+    if (data.already_registered === true) {
+      showAlreadyRegistered(data);
+      notify(`${data.game} is already in the database.`);
+      return;
+    }
 
+    showUrlProcessingSuccess(data);
     notify(`${data.game} research completed.`);
 
     await loadLatestUpdates();
@@ -542,7 +593,7 @@ if (robloxUrlForm) {
 
 document.querySelectorAll(".game-card").forEach(card => {
   card.addEventListener("click", () => {
-    input.value = card.dataset.game;
+    if (input) input.value = card.dataset.game;
     searchGame(card.dataset.game);
   });
 });
@@ -551,8 +602,8 @@ const clearResultsButton = document.getElementById("clearResults");
 
 if (clearResultsButton) {
   clearResultsButton.addEventListener("click", () => {
-    results.hidden = true;
-    input.value = "";
+    if (results) results.hidden = true;
+    if (input) input.value = "";
 
     window.scrollTo({
       top: 0,
