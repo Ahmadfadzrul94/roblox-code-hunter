@@ -2,12 +2,15 @@
 const config = window.CODE_HUNTER_SUPABASE || {};
 const supabaseUrl = (config.url || "").replace(/\/$/, "");
 const publishableKey = config.publishableKey || "";
+
 const form = document.getElementById("searchForm");
 const input = document.getElementById("gameSearch");
 const results = document.getElementById("results");
 const list = document.getElementById("codeList");
 const title = document.getElementById("resultsTitle");
 const toast = document.getElementById("toast");
+const latestUpdatesList = document.getElementById("latestUpdatesList");
+
 let toastTimer;
 
 function notify(message) {
@@ -19,16 +22,27 @@ function notify(message) {
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   }[c]));
 }
 
 function formatDate(value) {
   if (!value) return "Not recorded";
+
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Not recorded";
+
+  if (Number.isNaN(date.getTime())) {
+    return "Not recorded";
+  }
+
   return date.toLocaleDateString(undefined, {
-    day: "2-digit", month: "short", year: "numeric"
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
   });
 }
 
@@ -46,15 +60,26 @@ async function supabaseGet(path) {
   });
 
   if (!response.ok) {
-    throw new Error(`Supabase request failed (${response.status}): ${await response.text()}`);
+    throw new Error(
+      `Supabase request failed (${response.status}): ${await response.text()}`
+    );
   }
 
   return response.json();
 }
 
+async function copyCode(code) {
+  try {
+    await navigator.clipboard.writeText(code);
+    notify("Code copied to clipboard.");
+  } catch {
+    notify("Clipboard access is unavailable in this browser.");
+  }
+}
+
 function codeCard(code) {
-  const sources = (code.code_sources || []).map(s =>
-    `<a class="source-link" href="${escapeHtml(s.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.source_name || s.source_type || "Source")} ↗</a>`
+  const sources = (code.code_sources || []).map(source =>
+    `<a class="source-link" href="${escapeHtml(source.source_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.source_name || source.source_type || "Source")} ↗</a>`
   ).join(" ");
 
   const firstSeen = formatDate(code.first_seen_at);
@@ -75,16 +100,104 @@ function codeCard(code) {
     <button class="copy-button" type="button">COPY</button>
   `;
 
-  row.querySelector("button").addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(code.code);
-      notify("Code copied to clipboard.");
-    } catch {
-      notify("Clipboard access is unavailable in this browser.");
-    }
+  row.querySelector(".copy-button").addEventListener("click", () => {
+    copyCode(code.code);
   });
 
   return row;
+}
+
+function getGameName(record) {
+  if (!record.games) return "Roblox game";
+
+  if (Array.isArray(record.games)) {
+    return record.games[0]?.name || "Roblox game";
+  }
+
+  return record.games.name || "Roblox game";
+}
+
+function latestUpdateCard(record) {
+  const gameName = getGameName(record);
+  const date = formatDate(record.last_seen_at || record.first_seen_at);
+
+  const row = document.createElement("div");
+  row.className = "update-row";
+
+  row.innerHTML = `
+    <span class="update-symbol purple">⌕</span>
+    <div>
+      <b>${escapeHtml(record.code)}</b>
+      <small>
+        ${escapeHtml(gameName)}
+        · Updated ${escapeHtml(date)}
+        ${record.reward_description ? ` · ${escapeHtml(record.reward_description)}` : ""}
+      </small>
+    </div>
+    <button class="copy-button update-copy" type="button">COPY</button>
+  `;
+
+  row.querySelector(".update-copy").addEventListener("click", () => {
+    copyCode(record.code);
+  });
+
+  return row;
+}
+
+async function loadLatestUpdates() {
+  if (!latestUpdatesList) return;
+
+  latestUpdatesList.innerHTML = `
+    <div class="update-row">
+      <span class="update-symbol purple">⌕</span>
+      <div>
+        <b>Loading latest discoveries...</b>
+        <small>Fetching the newest records from Supabase.</small>
+      </div>
+    </div>
+  `;
+
+  try {
+    const params = new URLSearchParams({
+      select: "code,reward_description,first_seen_at,last_seen_at,games(name)",
+      order: "last_seen_at.desc.nullslast,first_seen_at.desc.nullslast",
+      limit: "8"
+    });
+
+    const records = await supabaseGet(`redeem_codes?${params}`);
+
+    latestUpdatesList.innerHTML = "";
+
+    if (!records.length) {
+      latestUpdatesList.innerHTML = `
+        <div class="update-row">
+          <span class="update-symbol purple">⌕</span>
+          <div>
+            <b>No discoveries yet</b>
+            <small>New code discoveries will appear here when available.</small>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    records.forEach(record => {
+      latestUpdatesList.appendChild(latestUpdateCard(record));
+    });
+
+  } catch (error) {
+    console.error("Latest updates error:", error);
+
+    latestUpdatesList.innerHTML = `
+      <div class="update-row">
+        <span class="update-symbol orange">!</span>
+        <div>
+          <b>Latest updates temporarily unavailable</b>
+          <small>${escapeHtml(error.message)}</small>
+        </div>
+      </div>
+    `;
+  }
 }
 
 async function searchGame(name) {
@@ -97,6 +210,7 @@ async function searchGame(name) {
   }
 
   title.innerHTML = `${escapeHtml(term.toUpperCase())} <span>CODES</span>`;
+
   list.innerHTML = `
     <div class="code-item">
       <div class="code-desc">Searching the Code Hunter database...</div>
@@ -104,7 +218,10 @@ async function searchGame(name) {
   `;
 
   results.hidden = false;
-  results.scrollIntoView({ behavior: "smooth", block: "start" });
+  results.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
 
   try {
     const pattern = `*${term.replace(/[,*()]/g, " ").trim()}*`;
@@ -162,7 +279,9 @@ async function searchGame(name) {
       }
     }
 
-    notify(`Found ${games.length} game record(s) and ${total} code record(s), newest updates first.`);
+    notify(
+      `Found ${games.length} game record(s) and ${total} code record(s), newest updates first.`
+    );
 
   } catch (error) {
     console.error(error);
@@ -182,8 +301,8 @@ async function searchGame(name) {
   }
 }
 
-form.addEventListener("submit", e => {
-  e.preventDefault();
+form.addEventListener("submit", event => {
+  event.preventDefault();
   searchGame(input.value);
 });
 
@@ -197,18 +316,41 @@ document.querySelectorAll(".game-card").forEach(card => {
 document.getElementById("clearResults").addEventListener("click", () => {
   results.hidden = true;
   input.value = "";
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 });
 
-(async function checkConnection() {
+(async function initializeApp() {
   const status = document.querySelector(".system-status");
-  if (!status) return;
 
   try {
     await supabaseGet("games?select=id&limit=1");
-    status.innerHTML = "<i></i> DATABASE CONNECTED";
-  } catch (e) {
-    console.warn("Supabase connection check:", e.message);
-    status.innerHTML = "<i></i> DATABASE SETUP";
+
+    if (status) {
+      status.innerHTML = "<i></i> DATABASE CONNECTED";
+    }
+
+    await loadLatestUpdates();
+
+  } catch (error) {
+    console.error("Supabase connection check:", error);
+
+    if (status) {
+      status.innerHTML = "<i></i> DATABASE SETUP";
+    }
+
+    if (latestUpdatesList) {
+      latestUpdatesList.innerHTML = `
+        <div class="update-row">
+          <span class="update-symbol orange">!</span>
+          <div>
+            <b>Database connection unavailable</b>
+            <small>${escapeHtml(error.message)}</small>
+          </div>
+        </div>
+      `;
+    }
   }
 })();
