@@ -11,13 +11,27 @@ const title = document.getElementById("resultsTitle");
 const toast = document.getElementById("toast");
 const latestUpdatesList = document.getElementById("latestUpdatesList");
 
+const robloxUrlForm = document.getElementById("robloxUrlForm");
+const robloxGameUrl = document.getElementById("robloxGameUrl");
+const processRobloxUrlButton = document.getElementById("processRobloxUrlButton");
+const urlProcessResult = document.getElementById("urlProcessResult");
+
+const URL_PROCESSOR_ENDPOINT = "/functions/v1/swift-task";
+
 let toastTimer;
+let processingRobloxUrl = false;
 
 function notify(message) {
+  if (!toast) return;
+
   toast.textContent = message;
   toast.classList.add("show");
+
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2600);
 }
 
 function escapeHtml(value) {
@@ -241,7 +255,7 @@ async function searchGame(name) {
         <div class="code-item">
           <div class="code-token">NO GAME FOUND</div>
           <div class="code-desc">
-            This game is not in our database yet. The game directory will be populated in the next phase.
+            This game is not in our database yet. Paste its Roblox URL above to register and research it.
           </div>
         </div>
       `;
@@ -301,10 +315,230 @@ async function searchGame(name) {
   }
 }
 
-form.addEventListener("submit", event => {
-  event.preventDefault();
-  searchGame(input.value);
-});
+function showUrlProcessingMessage(message, type = "loading") {
+  if (!urlProcessResult) return;
+
+  const symbol = type === "error" ? "!" : "⌕";
+  const symbolClass = type === "error" ? "orange" : "purple";
+
+  urlProcessResult.hidden = false;
+  urlProcessResult.innerHTML = `
+    <div class="code-item">
+      <span class="update-symbol ${symbolClass}">${symbol}</span>
+      <div class="code-desc">${escapeHtml(message)}</div>
+    </div>
+  `;
+}
+
+function showUrlProcessingSuccess(data) {
+  if (!urlProcessResult) return;
+
+  const research = data.research || {};
+  const gameName = data.game || "Roblox game";
+
+  const sourcesScanned = Number(research.sources_scanned || 0);
+  const codesFound = Number(research.codes_found || 0);
+  const codesInserted = Number(research.codes_inserted || 0);
+  const codesUpdated = Number(research.codes_updated || 0);
+  const aiUsed = research.ai_api_used === true;
+
+  urlProcessResult.hidden = false;
+
+  urlProcessResult.innerHTML = `
+    <div class="code-item">
+      <div class="code-token">GAME IDENTIFIED</div>
+      <div class="code-desc">
+        <strong>${escapeHtml(gameName)}</strong>
+        <small class="code-meta">
+          Place ID: ${escapeHtml(data.place_id)} · Universe ID: ${escapeHtml(data.universe_id)}
+        </small>
+      </div>
+    </div>
+
+    <div class="code-item">
+      <div class="code-token">RESEARCH COMPLETED</div>
+      <div class="code-desc">
+        <strong>${codesFound} code candidate(s) found</strong>
+        <small class="code-meta">
+          Sources scanned: ${sourcesScanned}<br>
+          New records inserted: ${codesInserted}<br>
+          Existing records updated: ${codesUpdated}<br>
+          AI API used: ${aiUsed ? "Yes" : "No"}
+        </small>
+      </div>
+    </div>
+
+    <div class="code-item">
+      <div class="code-desc">
+        ${escapeHtml(research.note || "Research records discoveries and source claims only. Code redemption has not been tested.")}
+      </div>
+    </div>
+
+    <div class="code-item">
+      <div class="code-desc">
+        Your game has been processed. You can now search for <strong>${escapeHtml(gameName)}</strong> in the game database.
+      </div>
+      <button class="copy-button" type="button" id="viewProcessedGame">
+        VIEW CODES
+      </button>
+    </div>
+  `;
+
+  const viewButton = document.getElementById("viewProcessedGame");
+
+  if (viewButton) {
+    viewButton.addEventListener("click", () => {
+      input.value = gameName;
+      searchGame(gameName);
+    });
+  }
+}
+
+async function processRobloxUrl(rawUrl) {
+  if (processingRobloxUrl) return;
+
+  const url = rawUrl.trim();
+
+  if (!url) {
+    notify("Paste a Roblox game URL first.");
+    return;
+  }
+
+  if (!supabaseUrl || !publishableKey) {
+    showUrlProcessingMessage(
+      "Supabase configuration is missing. Please check the website configuration.",
+      "error"
+    );
+    return;
+  }
+
+  let parsedUrl;
+
+  try {
+    parsedUrl = new URL(url);
+  } catch {
+    showUrlProcessingMessage(
+      "Invalid URL. Please paste a valid Roblox game link.",
+      "error"
+    );
+    return;
+  }
+
+  const allowedHosts = [
+    "roblox.com",
+    "www.roblox.com",
+    "m.roblox.com"
+  ];
+
+  if (
+    !allowedHosts.includes(parsedUrl.hostname.toLowerCase()) ||
+    !/^\/games\/\d+/i.test(parsedUrl.pathname)
+  ) {
+    showUrlProcessingMessage(
+      "Unsupported link. Please use a Roblox game URL in the format roblox.com/games/PLACE_ID/...",
+      "error"
+    );
+    return;
+  }
+
+  processingRobloxUrl = true;
+
+  if (processRobloxUrlButton) {
+    processRobloxUrlButton.disabled = true;
+    processRobloxUrlButton.textContent = "PROCESSING...";
+  }
+
+  showUrlProcessingMessage(
+    "Identifying Roblox game and searching for code discoveries..."
+  );
+
+  urlProcessResult.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+
+  try {
+    const response = await fetch(
+      `${supabaseUrl}${URL_PROCESSOR_ENDPOINT}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: publishableKey,
+          Authorization: `Bearer ${publishableKey}`,
+          Origin: window.location.origin
+        },
+        body: JSON.stringify({ url })
+      }
+    );
+
+    const responseText = await response.text();
+
+    let data;
+
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      data = {
+        success: false,
+        error: responseText || "The server returned an unreadable response."
+      };
+    }
+
+    if (!response.ok || !data.success) {
+      const errorMessage =
+        data.error ||
+        data.message ||
+        `Request failed (${response.status}).`;
+
+      showUrlProcessingMessage(
+        `${errorMessage} Please check the Edge Function response.`,
+        "error"
+      );
+
+      notify("Roblox URL processing failed.");
+      return;
+    }
+
+    showUrlProcessingSuccess(data);
+
+    notify(`${data.game} research completed.`);
+
+    await loadLatestUpdates();
+
+  } catch (error) {
+    console.error("Roblox URL processing error:", error);
+
+    showUrlProcessingMessage(
+      error.message || "Could not connect to the Roblox URL processor.",
+      "error"
+    );
+
+    notify("Could not connect to the URL processor.");
+
+  } finally {
+    processingRobloxUrl = false;
+
+    if (processRobloxUrlButton) {
+      processRobloxUrlButton.disabled = false;
+      processRobloxUrlButton.innerHTML = 'HUNT FOR CODES <span>↗</span>';
+    }
+  }
+}
+
+if (form) {
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    searchGame(input.value);
+  });
+}
+
+if (robloxUrlForm) {
+  robloxUrlForm.addEventListener("submit", event => {
+    event.preventDefault();
+    processRobloxUrl(robloxGameUrl.value);
+  });
+}
 
 document.querySelectorAll(".game-card").forEach(card => {
   card.addEventListener("click", () => {
@@ -313,14 +547,19 @@ document.querySelectorAll(".game-card").forEach(card => {
   });
 });
 
-document.getElementById("clearResults").addEventListener("click", () => {
-  results.hidden = true;
-  input.value = "";
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
+const clearResultsButton = document.getElementById("clearResults");
+
+if (clearResultsButton) {
+  clearResultsButton.addEventListener("click", () => {
+    results.hidden = true;
+    input.value = "";
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
   });
-});
+}
 
 (async function initializeApp() {
   const status = document.querySelector(".system-status");
