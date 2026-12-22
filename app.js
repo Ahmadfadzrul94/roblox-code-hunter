@@ -1,7 +1,7 @@
 
 /* =========================================================
    ROBLOX CODE HUNTER
-   Compact UI + Source Intelligence
+   Compact Horizontal Cards + Source Intelligence
    Free Rules-Based Version
    ========================================================= */
 
@@ -28,7 +28,7 @@ let toastTimer;
 let processingRobloxUrl = false;
 
 /* =========================================================
-   1. COMPACT UI STYLES
+   1. COMPACT UI
    ========================================================= */
 
 function injectCardStyles() {
@@ -40,15 +40,12 @@ function injectCardStyles() {
 
   style.textContent = `
     .ch-code-card {
-      display:grid;
-      grid-template-columns:minmax(0,1fr) auto;
-      gap:12px 18px;
-      align-items:center;
-      padding:15px 18px;
-      margin-bottom:10px;
+      display:block;
+      padding:13px 16px;
+      margin-bottom:9px;
       background:rgba(20,19,31,.96);
       border:1px solid rgba(255,255,255,.09);
-      border-radius:12px;
+      border-radius:11px;
       transition:border-color .2s ease,background .2s ease;
     }
 
@@ -57,33 +54,89 @@ function injectCardStyles() {
       background:rgba(25,23,39,.98);
     }
 
-    .ch-code-main { min-width:0; }
+    .ch-code-main {
+      min-width:0;
+    }
 
-    .ch-code-top {
+    .ch-card-header {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .ch-code-heading {
       display:flex;
       align-items:center;
       flex-wrap:wrap;
       gap:8px;
-      margin-bottom:6px;
+      min-width:0;
     }
 
     .ch-code-name {
-      font-size:20px;
+      font-size:19px;
       line-height:1.2;
       font-weight:900;
-      letter-spacing:1px;
+      letter-spacing:.8px;
       color:#fff;
       overflow-wrap:anywhere;
     }
 
     .ch-code-reward {
       font-size:12px;
-      line-height:1.45;
-      color:#c8c5d6;
-      margin-bottom:9px;
+      line-height:1.4;
+      color:#bcb7ca;
+      margin-top:5px;
     }
 
-    .ch-code-meta {
+    .ch-copy-button {
+      flex:0 0 auto;
+      min-width:76px;
+      min-height:33px;
+      padding:0 12px;
+      border:1px solid rgba(167,139,250,.48);
+      border-radius:7px;
+      background:rgba(139,92,246,.12);
+      color:#d7c6ff;
+      font-size:10px;
+      font-weight:900;
+      letter-spacing:.7px;
+      cursor:pointer;
+      transition:background .2s ease;
+    }
+
+    .ch-copy-button:hover {
+      background:rgba(139,92,246,.28);
+    }
+
+    .ch-card-dates {
+      display:flex;
+      flex-wrap:wrap;
+      gap:5px 13px;
+      margin-top:8px;
+      color:#858096;
+      font-size:10px;
+    }
+
+    .ch-intelligence {
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:7px;
+      margin-top:10px;
+      padding-top:9px;
+      border-top:1px solid rgba(255,255,255,.07);
+    }
+
+    .ch-intelligence-title {
+      color:#bda0ff;
+      font-size:9px;
+      font-weight:900;
+      letter-spacing:.8px;
+      margin-right:3px;
+    }
+
+    .ch-intelligence-stats {
       display:flex;
       flex-wrap:wrap;
       gap:5px;
@@ -96,8 +149,7 @@ function injectCardStyles() {
       border-radius:5px;
       font-size:9px;
       font-weight:800;
-      letter-spacing:.4px;
-      text-transform:uppercase;
+      letter-spacing:.25px;
       background:rgba(255,255,255,.055);
       color:#bdb8cc;
     }
@@ -122,47 +174,18 @@ function injectCardStyles() {
       color:#cbd5e1;
     }
 
-    .ch-intelligence {
-      margin-top:9px;
-      padding:9px 11px;
-      border:1px solid rgba(167,139,250,.14);
-      background:rgba(139,92,246,.045);
-      border-radius:8px;
-    }
-
-    .ch-intelligence-title {
-      color:#c4a7ff;
-      font-size:9px;
-      font-weight:900;
-      letter-spacing:1px;
-      margin-bottom:7px;
-    }
-
-    .ch-intelligence-stats {
-      display:flex;
-      flex-wrap:wrap;
-      gap:5px;
-    }
-
-    .ch-source-summary {
-      margin-top:6px;
-      color:#9994ad;
+    .ch-source-note {
+      color:#858096;
       font-size:10px;
       line-height:1.4;
-    }
-
-    .ch-latest-source {
-      margin-top:6px;
-      color:#9994ad;
-      font-size:10px;
-      line-height:1.45;
+      margin-top:7px;
     }
 
     .ch-source-links {
       display:flex;
       flex-wrap:wrap;
-      gap:7px 12px;
-      margin-top:8px;
+      gap:6px 13px;
+      margin-top:7px;
     }
 
     .ch-source-links a {
@@ -177,25 +200,6 @@ function injectCardStyles() {
       border-color:#fff;
     }
 
-    .ch-copy-button {
-      min-width:88px;
-      min-height:36px;
-      padding:0 13px;
-      border:1px solid rgba(167,139,250,.5);
-      border-radius:8px;
-      background:rgba(139,92,246,.12);
-      color:#d7c6ff;
-      font-size:10px;
-      font-weight:900;
-      letter-spacing:.8px;
-      cursor:pointer;
-      transition:background .2s ease;
-    }
-
-    .ch-copy-button:hover {
-      background:rgba(139,92,246,.28);
-    }
-
     .ch-game-heading {
       margin:15px 0 9px;
       color:#c4a7ff;
@@ -204,7 +208,7 @@ function injectCardStyles() {
     }
 
     .ch-empty {
-      padding:16px;
+      padding:15px;
       border:1px solid rgba(255,255,255,.09);
       border-radius:10px;
       color:#aaa5b8;
@@ -218,7 +222,7 @@ function injectCardStyles() {
       justify-content:space-between;
       align-items:center;
       gap:12px;
-      padding:10px 0;
+      padding:9px 0;
       border-bottom:1px solid rgba(255,255,255,.07);
     }
 
@@ -238,14 +242,30 @@ function injectCardStyles() {
 
     @media(max-width:640px) {
       .ch-code-card {
-        grid-template-columns:1fr;
-        gap:10px;
-        padding:13px;
+        padding:12px;
       }
 
-      .ch-code-name { font-size:19px; }
+      .ch-card-header {
+        align-items:flex-start;
+      }
 
-      .ch-copy-button { width:100%; }
+      .ch-code-name {
+        font-size:17px;
+      }
+
+      .ch-copy-button {
+        min-width:65px;
+        min-height:31px;
+        padding:0 9px;
+      }
+
+      .ch-intelligence {
+        align-items:flex-start;
+      }
+
+      .ch-intelligence-title {
+        width:100%;
+      }
     }
   `;
 
@@ -282,15 +302,12 @@ function escapeHtml(value) {
 
 function parseDate(value) {
   if (!value) return null;
-
   const date = new Date(value);
-
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
 function formatDate(value) {
   const date = parseDate(value);
-
   if (!date) return "Date unavailable";
 
   return date.toLocaleDateString(undefined, {
@@ -358,7 +375,7 @@ function isDisplayableCode(code) {
 }
 
 /* =========================================================
-   4. SOURCE DATE INTELLIGENCE
+   4. SOURCE INTELLIGENCE
    ========================================================= */
 
 function uniqueSources(sources) {
@@ -378,10 +395,7 @@ function uniqueSources(sources) {
         (!previous.published_at && source.published_at) ||
         (!previous.source_name && source.source_name)
       ) {
-        map.set(key,{
-          ...previous,
-          ...source
-        });
+        map.set(key,{...previous,...source});
       }
     }
   });
@@ -393,28 +407,16 @@ function getSourceDate(source) {
   const published = parseDate(source.published_at);
 
   if (published) {
-    return {
-      date:published,
-      label:"Source date",
-      type:"published"
-    };
+    return {date:published,type:"published"};
   }
 
   const discovered = parseDate(source.discovered_at);
 
   if (discovered) {
-    return {
-      date:discovered,
-      label:"Found by Code Hunter",
-      type:"discovered"
-    };
+    return {date:discovered,type:"discovered"};
   }
 
-  return {
-    date:null,
-    label:"Date unavailable",
-    type:"unknown"
-  };
+  return {date:null,type:"unknown"};
 }
 
 function getRecency(source) {
@@ -424,8 +426,7 @@ function getRecency(source) {
     return {
       label:"DATE UNAVAILABLE",
       className:"unknown",
-      days:null,
-      dateInfo:info
+      days:null
     };
   }
 
@@ -435,34 +436,15 @@ function getRecency(source) {
   );
 
   if (days <= 30) {
-    return {
-      label:"RECENT",
-      className:"recent",
-      days,
-      dateInfo:info
-    };
+    return {label:"RECENT",className:"recent",days};
   }
 
   if (days <= 90) {
-    return {
-      label:"OLDER",
-      className:"older",
-      days,
-      dateInfo:info
-    };
+    return {label:"OLDER",className:"older",days};
   }
 
-  return {
-    label:"OUTDATED",
-    className:"outdated",
-    days,
-    dateInfo:info
-  };
+  return {label:"OUTDATED",className:"outdated",days};
 }
-
-/* =========================================================
-   5. SOURCE INTELLIGENCE
-   ========================================================= */
 
 function getSourceIntelligence(sources) {
   const unique = uniqueSources(sources);
@@ -482,13 +464,9 @@ function getSourceIntelligence(sources) {
       source.source_claim || "unspecified"
     ).toLowerCase();
 
-    if (claim === "working") {
-      summary.working++;
-    } else if (claim === "expired") {
-      summary.expired++;
-    } else {
-      summary.unspecified++;
-    }
+    if (claim === "working") summary.working++;
+    else if (claim === "expired") summary.expired++;
+    else summary.unspecified++;
   });
 
   const sorted = [...unique].sort((a,b) => {
@@ -503,7 +481,6 @@ function getSourceIntelligence(sources) {
   });
 
   summary.newestSource = sorted[0] || null;
-
   summary.recency = summary.newestSource
     ? getRecency(summary.newestSource)
     : null;
@@ -516,40 +493,32 @@ function sourceIntelligenceHtml(info) {
 
   return `
     <div class="ch-intelligence">
-      <div class="ch-intelligence-title">
-        SOURCE INTELLIGENCE
-      </div>
+      <span class="ch-intelligence-title">SOURCE INTELLIGENCE</span>
 
       <div class="ch-intelligence-stats">
         <span class="ch-chip">
-          ${info.total} UNIQUE SOURCE${info.total === 1 ? "" : "S"}
+          ${info.total} SOURCE${info.total === 1 ? "" : "S"}
         </span>
 
         <span class="ch-chip recent">
-          ${info.working} WORKING CLAIM${info.working === 1 ? "" : "S"}
+          ${info.working} WORKING
         </span>
 
         <span class="ch-chip outdated">
-          ${info.expired} EXPIRED CLAIM${info.expired === 1 ? "" : "S"}
+          ${info.expired} EXPIRED
         </span>
 
         <span class="ch-chip unknown">
           ${info.unspecified} UNSPECIFIED
         </span>
       </div>
+    </div>
 
-      <div class="ch-source-summary">
-        Website claims only. Redemption has not been verified by Code Hunter.
-      </div>
-
+    <div class="ch-source-note">
+      Website claims only · Redemption not verified by Code Hunter.
       ${
         info.newestSource
-          ? `<div class="ch-latest-source">
-              <strong>Latest available source:</strong>
-              ${escapeHtml(info.newestSource.source_name || "Web source")}
-              · ${escapeHtml(info.recency.label)}
-              · ${escapeHtml(formatDate(info.newestSource.published_at))}
-            </div>`
+          ? `Latest: ${escapeHtml(info.newestSource.source_name || "Web source")} · ${escapeHtml(info.recency.label)} · ${escapeHtml(formatDate(info.newestSource.published_at))}`
           : ""
       }
     </div>
@@ -578,14 +547,13 @@ function getCodeDecision(sources) {
 }
 
 /* =========================================================
-   6. CODE RESULT CARD
+   5. CODE RESULT CARD
    ========================================================= */
 
 function codeCard(code) {
   if (!isDisplayableCode(code.code)) return null;
 
   const decision = getCodeDecision(code.code_sources);
-
   if (!decision.visible) return null;
 
   const info = decision.intelligence;
@@ -596,41 +564,31 @@ function codeCard(code) {
   row.innerHTML = `
     <div class="ch-code-main">
 
-      <div class="ch-code-top">
-        <div class="ch-code-name">
-          ${escapeHtml(code.code)}
+      <div class="ch-card-header">
+        <div class="ch-code-heading">
+          <div class="ch-code-name">
+            ${escapeHtml(code.code)}
+          </div>
+
+          <span class="ch-chip unknown">
+            ${escapeHtml(code.status || "unverified")}
+          </span>
         </div>
 
-        ${
-          info.recency
-            ? `<span class="ch-chip ${info.recency.className}">
-                ${escapeHtml(info.recency.label)}
-                ${info.recency.days !== null
-                  ? ` · ${info.recency.days} DAYS`
-                  : ""}
-              </span>`
-            : ""
-        }
-
-        <span class="ch-chip unknown">
-          ${escapeHtml(code.status || "unverified")}
-        </span>
+        <button class="ch-copy-button" type="button">
+          COPY
+        </button>
       </div>
 
       <div class="ch-code-reward">
         ${escapeHtml(
-          code.reward_description || "Reward details not provided"
+          code.reward_description || "Reward details unavailable"
         )}
       </div>
 
-      <div class="ch-code-meta">
-        <span class="ch-chip unknown">
-          First found: ${escapeHtml(formatDate(code.first_seen_at))}
-        </span>
-
-        <span class="ch-chip unknown">
-          Last found: ${escapeHtml(formatDate(code.last_seen_at))}
-        </span>
+      <div class="ch-card-dates">
+        <span>First found: ${escapeHtml(formatDate(code.first_seen_at))}</span>
+        <span>Last found: ${escapeHtml(formatDate(code.last_seen_at))}</span>
       </div>
 
       ${sourceIntelligenceHtml(info)}
@@ -640,10 +598,6 @@ function codeCard(code) {
       </div>
 
     </div>
-
-    <button class="ch-copy-button" type="button">
-      COPY CODE
-    </button>
   `;
 
   row.querySelector(".ch-copy-button").addEventListener("click",() => {
@@ -654,7 +608,7 @@ function codeCard(code) {
 }
 
 /* =========================================================
-   7. GAME SEARCH
+   6. GAME SEARCH
    ========================================================= */
 
 async function searchGame(name) {
@@ -669,19 +623,10 @@ async function searchGame(name) {
   if (!results || !list || !title) return;
 
   title.innerHTML = `${escapeHtml(term.toUpperCase())} <span>CODES</span>`;
-
-  list.innerHTML = `
-    <div class="ch-empty">
-      Searching Code Hunter database...
-    </div>
-  `;
+  list.innerHTML = `<div class="ch-empty">Searching Code Hunter database...</div>`;
 
   results.hidden = false;
-
-  results.scrollIntoView({
-    behavior:"smooth",
-    block:"start"
-  });
+  results.scrollIntoView({behavior:"smooth",block:"start"});
 
   try {
     const pattern = `*${term.replace(/[,*()]/g," ").trim()}*`;
@@ -711,10 +656,8 @@ async function searchGame(name) {
 
     for (const game of games) {
       const heading = document.createElement("div");
-
       heading.className = "ch-game-heading";
       heading.textContent = game.name;
-
       list.appendChild(heading);
 
       const params = new URLSearchParams({
@@ -736,13 +679,8 @@ async function searchGame(name) {
         const ia = getCodeDecision(a.code_sources).intelligence;
         const ib = getCodeDecision(b.code_sources).intelligence;
 
-        const dateA = ia.newestSource
-          ? getSourceDate(ia.newestSource).date
-          : null;
-
-        const dateB = ib.newestSource
-          ? getSourceDate(ib.newestSource).date
-          : null;
+        const dateA = ia.newestSource ? getSourceDate(ia.newestSource).date : null;
+        const dateB = ib.newestSource ? getSourceDate(ib.newestSource).date : null;
 
         if (!dateA && !dateB) return 0;
         if (!dateA) return 1;
@@ -755,11 +693,8 @@ async function searchGame(name) {
 
       if (!validCodes.length) {
         const empty = document.createElement("div");
-
         empty.className = "ch-empty";
-        empty.textContent =
-          "No code records with usable sources are available yet.";
-
+        empty.textContent = "No code records with usable sources are available yet.";
         list.appendChild(empty);
         continue;
       }
@@ -770,9 +705,7 @@ async function searchGame(name) {
       });
     }
 
-    notify(
-      `Found ${visibleCount} code(s). ${hiddenCount} invalid or source-less record(s) hidden.`
-    );
+    notify(`Found ${visibleCount} code(s). ${hiddenCount} invalid or source-less record(s) hidden.`);
 
   } catch (error) {
     console.error(error);
@@ -789,16 +722,12 @@ async function searchGame(name) {
 }
 
 /* =========================================================
-   8. LATEST UPDATES
+   7. LATEST UPDATES
    ========================================================= */
 
 function getGameName(record) {
   if (!record.games) return "Roblox game";
-
-  if (Array.isArray(record.games)) {
-    return record.games[0]?.name || "Roblox game";
-  }
-
+  if (Array.isArray(record.games)) return record.games[0]?.name || "Roblox game";
   return record.games.name || "Roblox game";
 }
 
@@ -806,7 +735,6 @@ function latestUpdateCard(record) {
   if (!isDisplayableCode(record.code)) return null;
 
   const info = getSourceIntelligence(record.code_sources);
-
   if (!info.total) return null;
 
   const row = document.createElement("div");
@@ -814,23 +742,16 @@ function latestUpdateCard(record) {
 
   row.innerHTML = `
     <div>
-      <span class="ch-latest-name">
-        ${escapeHtml(record.code)}
-      </span>
-
+      <span class="ch-latest-name">${escapeHtml(record.code)}</span>
       <small class="ch-latest-detail">
         ${escapeHtml(getGameName(record))}
         · ${info.total} source(s)
         · ${info.working} working claim(s)
-        · ${escapeHtml(
-          record.reward_description || "Reward details unavailable"
-        )}
+        · ${escapeHtml(record.reward_description || "Reward details unavailable")}
       </small>
     </div>
 
-    <button class="ch-copy-button" type="button">
-      COPY
-    </button>
+    <button class="ch-copy-button" type="button">COPY</button>
   `;
 
   row.querySelector("button").addEventListener("click",() => {
@@ -843,11 +764,7 @@ function latestUpdateCard(record) {
 async function loadLatestUpdates() {
   if (!latestUpdatesList) return;
 
-  latestUpdatesList.innerHTML = `
-    <div class="ch-empty">
-      Loading latest discoveries...
-    </div>
-  `;
+  latestUpdatesList.innerHTML = `<div class="ch-empty">Loading latest discoveries...</div>`;
 
   try {
     const params = new URLSearchParams({
@@ -867,13 +784,8 @@ async function loadLatestUpdates() {
         const ia = getSourceIntelligence(a.code_sources);
         const ib = getSourceIntelligence(b.code_sources);
 
-        const dateA = ia.newestSource
-          ? getSourceDate(ia.newestSource).date
-          : null;
-
-        const dateB = ib.newestSource
-          ? getSourceDate(ib.newestSource).date
-          : null;
+        const dateA = ia.newestSource ? getSourceDate(ia.newestSource).date : null;
+        const dateB = ib.newestSource ? getSourceDate(ib.newestSource).date : null;
 
         if (!dateA && !dateB) return 0;
         if (!dateA) return 1;
@@ -886,11 +798,7 @@ async function loadLatestUpdates() {
     latestUpdatesList.innerHTML = "";
 
     if (!validRecords.length) {
-      latestUpdatesList.innerHTML = `
-        <div class="ch-empty">
-          No discoveries available yet.
-        </div>
-      `;
+      latestUpdatesList.innerHTML = `<div class="ch-empty">No discoveries available yet.</div>`;
       return;
     }
 
@@ -904,22 +812,20 @@ async function loadLatestUpdates() {
 
     latestUpdatesList.innerHTML = `
       <div class="ch-empty">
-        Latest updates unavailable:
-        ${escapeHtml(error.message)}
+        Latest updates unavailable: ${escapeHtml(error.message)}
       </div>
     `;
   }
 }
 
 /* =========================================================
-   9. ROBLOX URL PROCESSING
+   8. ROBLOX URL PROCESSING
    ========================================================= */
 
 function showUrlProcessingMessage(message,type="loading") {
   if (!urlProcessResult) return;
 
   urlProcessResult.hidden = false;
-
   urlProcessResult.innerHTML = `
     <div class="ch-empty">
       <strong>${type === "error" ? "ERROR" : "PROCESSING"}</strong><br>
@@ -934,30 +840,24 @@ function showAlreadyRegistered(data) {
   const gameName = data.game || "This Roblox game";
 
   urlProcessResult.hidden = false;
-
   urlProcessResult.innerHTML = `
     <div class="ch-empty">
       <strong>GAME ALREADY REGISTERED</strong><br>
       ${escapeHtml(gameName)}<br><br>
-
       Place ID: ${escapeHtml(data.place_id)}<br>
       Universe ID: ${escapeHtml(data.universe_id)}<br><br>
-
       This game is already in our database.
-
       <br><br>
-
       <button class="ch-copy-button" type="button" id="searchExistingGame">
         SEARCH GAME
       </button>
     </div>
   `;
 
-  document.getElementById("searchExistingGame")
-    ?.addEventListener("click",() => {
-      if (input) input.value = gameName;
-      searchGame(gameName);
-    });
+  document.getElementById("searchExistingGame")?.addEventListener("click",() => {
+    if (input) input.value = gameName;
+    searchGame(gameName);
+  });
 }
 
 function showUrlProcessingSuccess(data) {
@@ -967,42 +867,30 @@ function showUrlProcessingSuccess(data) {
   const gameName = data.game || "Roblox game";
 
   urlProcessResult.hidden = false;
-
   urlProcessResult.innerHTML = `
     <div class="ch-empty">
       <strong>GAME IDENTIFIED</strong><br>
       ${escapeHtml(gameName)}
-
       <br><br>
-
       <strong>RESEARCH COMPLETED</strong><br>
-
       Sources scanned: ${Number(research.sources_scanned || 0)}<br>
       Codes found: ${Number(research.codes_found || 0)}<br>
       New records: ${Number(research.codes_inserted || 0)}<br>
       Existing records updated: ${Number(research.codes_updated || 0)}<br>
       AI API used: ${research.ai_api_used === true ? "Yes" : "No"}
-
       <br><br>
-
-      ${escapeHtml(
-        research.note ||
-        "New codes remain unverified until redemption is tested."
-      )}
-
+      ${escapeHtml(research.note || "New codes remain unverified until redemption is tested.")}
       <br><br>
-
       <button class="ch-copy-button" type="button" id="viewProcessedGame">
         VIEW CODES
       </button>
     </div>
   `;
 
-  document.getElementById("viewProcessedGame")
-    ?.addEventListener("click",() => {
-      if (input) input.value = gameName;
-      searchGame(gameName);
-    });
+  document.getElementById("viewProcessedGame")?.addEventListener("click",() => {
+    if (input) input.value = gameName;
+    searchGame(gameName);
+  });
 }
 
 async function processRobloxUrl(rawUrl) {
@@ -1016,10 +904,7 @@ async function processRobloxUrl(rawUrl) {
   }
 
   if (!supabaseUrl || !publishableKey) {
-    showUrlProcessingMessage(
-      "Supabase configuration is missing.",
-      "error"
-    );
+    showUrlProcessingMessage("Supabase configuration is missing.","error");
     return;
   }
 
@@ -1032,20 +917,13 @@ async function processRobloxUrl(rawUrl) {
     return;
   }
 
-  const allowedHosts = [
-    "roblox.com",
-    "www.roblox.com",
-    "m.roblox.com"
-  ];
+  const allowedHosts = ["roblox.com","www.roblox.com","m.roblox.com"];
 
   if (
     !allowedHosts.includes(parsedUrl.hostname.toLowerCase()) ||
     !/^\/games\/\d+/i.test(parsedUrl.pathname)
   ) {
-    showUrlProcessingMessage(
-      "Please use a standard Roblox game URL.",
-      "error"
-    );
+    showUrlProcessingMessage("Please use a standard Roblox game URL.","error");
     return;
   }
 
@@ -1056,46 +934,34 @@ async function processRobloxUrl(rawUrl) {
     processRobloxUrlButton.textContent = "PROCESSING...";
   }
 
-  showUrlProcessingMessage(
-    "Identifying Roblox game and searching for codes..."
-  );
+  showUrlProcessingMessage("Identifying Roblox game and searching for codes...");
 
   try {
-    const response = await fetch(
-      `${supabaseUrl}${URL_PROCESSOR_ENDPOINT}`,
-      {
-        method:"POST",
-        headers:{
-          "Content-Type":"application/json",
-          apikey:publishableKey,
-          Authorization:`Bearer ${publishableKey}`,
-          Origin:window.location.origin
-        },
-        body:JSON.stringify({url})
-      }
-    );
+    const response = await fetch(`${supabaseUrl}${URL_PROCESSOR_ENDPOINT}`,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        apikey:publishableKey,
+        Authorization:`Bearer ${publishableKey}`,
+        Origin:window.location.origin
+      },
+      body:JSON.stringify({url})
+    });
 
     const responseText = await response.text();
-
     let data;
 
     try {
       data = JSON.parse(responseText);
     } catch {
-      data = {
-        success:false,
-        error:responseText || "Unreadable server response."
-      };
+      data = {success:false,error:responseText || "Unreadable server response."};
     }
 
     if (!response.ok || !data.success) {
       showUrlProcessingMessage(
-        data.error ||
-        data.message ||
-        `Request failed (${response.status}).`,
+        data.error || data.message || `Request failed (${response.status}).`,
         "error"
       );
-
       notify("Roblox URL processing failed.");
       return;
     }
@@ -1108,7 +974,6 @@ async function processRobloxUrl(rawUrl) {
 
     showUrlProcessingSuccess(data);
     notify(`${data.game} research completed.`);
-
     await loadLatestUpdates();
 
   } catch (error) {
@@ -1126,14 +991,13 @@ async function processRobloxUrl(rawUrl) {
 
     if (processRobloxUrlButton) {
       processRobloxUrlButton.disabled = false;
-      processRobloxUrlButton.innerHTML =
-        'HUNT FOR CODES <span>↗</span>';
+      processRobloxUrlButton.innerHTML = 'HUNT FOR CODES <span>↗</span>';
     }
   }
 }
 
 /* =========================================================
-   10. EVENT LISTENERS
+   9. EVENT LISTENERS
    ========================================================= */
 
 if (form) {
@@ -1163,16 +1027,12 @@ if (clearResultsButton) {
   clearResultsButton.addEventListener("click",() => {
     if (results) results.hidden = true;
     if (input) input.value = "";
-
-    window.scrollTo({
-      top:0,
-      behavior:"smooth"
-    });
+    window.scrollTo({top:0,behavior:"smooth"});
   });
 }
 
 /* =========================================================
-   11. APP INITIALIZATION
+   10. APP INITIALIZATION
    ========================================================= */
 
 (async function initializeApp() {
@@ -1181,24 +1041,19 @@ if (clearResultsButton) {
   try {
     await supabaseGet("games?select=id&limit=1");
 
-    if (status) {
-      status.innerHTML = "<i></i> DATABASE CONNECTED";
-    }
+    if (status) status.innerHTML = "<i></i> DATABASE CONNECTED";
 
     await loadLatestUpdates();
 
   } catch (error) {
     console.error("Supabase connection check:",error);
 
-    if (status) {
-      status.innerHTML = "<i></i> DATABASE SETUP";
-    }
+    if (status) status.innerHTML = "<i></i> DATABASE SETUP";
 
     if (latestUpdatesList) {
       latestUpdatesList.innerHTML = `
         <div class="ch-empty">
-          Database connection unavailable:
-          ${escapeHtml(error.message)}
+          Database connection unavailable: ${escapeHtml(error.message)}
         </div>
       `;
     }
