@@ -65,6 +65,42 @@
       </div>
     </section>
 
+    <!-- ROBLOX URL PROCESSOR -->
+    <section class="section" id="urlProcessor">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">GOT A ROBLOX GAME LINK?</div>
+          <h2>PASTE &amp; <span>HUNT</span></h2>
+        </div>
+        <span class="update-label"><i></i> AUTOMATIC DISCOVERY</span>
+      </div>
+
+      <p class="hero-subtitle">
+        Paste a Roblox game URL. We will identify the game and search for redeem code discoveries.
+      </p>
+
+      <form class="search-panel" id="robloxUrlForm">
+        <span class="search-icon">↗</span>
+        <input
+          id="robloxGameUrl"
+          type="url"
+          placeholder="Paste Roblox game URL here..."
+          autocomplete="url"
+          aria-label="Roblox game URL"
+          required
+        >
+        <button type="submit" id="processRobloxUrlButton">
+          HUNT FOR CODES <span>↗</span>
+        </button>
+      </form>
+
+      <div class="search-meta">
+        <span>↳</span> Example: https://www.roblox.com/games/2753915549/Blox-Fruits
+      </div>
+
+      <div id="urlProcessResult" class="code-list" aria-live="polite" hidden></div>
+    </section>
+
     <section class="stats-row" aria-label="Platform overview">
       <div class="stat">
         <span class="stat-icon purple">⌕</span>
@@ -168,6 +204,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="supabase-config.js?v=2.2.0"></script>
-  <script src="app.js?v=2.2.0"></script>
+  <script src="app.js?v=2.3.0"></script>
 </body>
 </html>
