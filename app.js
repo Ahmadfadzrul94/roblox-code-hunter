@@ -21,7 +21,7 @@ const URL_PROCESSOR_ENDPOINT = "/functions/v1/swift-task";
 let toastTimer;
 let processingRobloxUrl = false;
 
-/* ---------- VISUAL POLISH ---------- */
+/* ---------- STYLES ---------- */
 
 function injectCardStyles() {
   if (document.getElementById("code-hunter-card-styles")) return;
@@ -31,189 +31,208 @@ function injectCardStyles() {
 
   style.textContent = `
     .ch-code-card {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 16px 24px;
-      align-items: center;
-      padding: 22px 24px;
-      margin-bottom: 14px;
-      background: rgba(20, 19, 31, 0.96);
-      border: 1px solid rgba(255,255,255,0.10);
-      border-radius: 15px;
-      transition: border-color .2s ease, transform .2s ease;
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      gap:16px 24px;
+      align-items:center;
+      padding:22px 24px;
+      margin-bottom:14px;
+      background:rgba(20,19,31,.96);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:15px;
+      transition:border-color .2s ease,transform .2s ease;
     }
 
     .ch-code-card:hover {
-      border-color: rgba(167,139,250,0.45);
-      transform: translateY(-2px);
+      border-color:rgba(167,139,250,.45);
+      transform:translateY(-2px);
     }
 
-    .ch-code-main {
-      min-width: 0;
-    }
+    .ch-code-main { min-width:0; }
 
     .ch-code-top {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:12px;
     }
 
     .ch-code-name {
-      font-size: 25px;
-      line-height: 1.2;
-      font-weight: 900;
-      letter-spacing: 1.3px;
-      color: #ffffff;
-      overflow-wrap: anywhere;
+      font-size:25px;
+      line-height:1.2;
+      font-weight:900;
+      letter-spacing:1.3px;
+      color:#fff;
+      overflow-wrap:anywhere;
     }
 
     .ch-code-reward {
-      font-size: 14px;
-      line-height: 1.55;
-      color: #c8c5d6;
-      margin-bottom: 14px;
+      font-size:14px;
+      line-height:1.55;
+      color:#c8c5d6;
+      margin-bottom:14px;
     }
 
     .ch-code-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 7px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:7px;
     }
 
     .ch-chip {
-      display: inline-flex;
-      align-items: center;
-      padding: 5px 9px;
-      border-radius: 6px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: .65px;
-      text-transform: uppercase;
-      background: rgba(255,255,255,.06);
-      color: #bdb8cc;
+      display:inline-flex;
+      align-items:center;
+      padding:5px 9px;
+      border-radius:6px;
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:.55px;
+      text-transform:uppercase;
+      background:rgba(255,255,255,.06);
+      color:#bdb8cc;
     }
 
     .ch-chip.recent {
-      background: rgba(34,197,94,.12);
-      color: #86efac;
+      background:rgba(34,197,94,.12);
+      color:#86efac;
     }
 
     .ch-chip.older {
-      background: rgba(245,158,11,.12);
-      color: #fcd34d;
+      background:rgba(245,158,11,.12);
+      color:#fcd34d;
     }
 
     .ch-chip.outdated {
-      background: rgba(239,68,68,.12);
-      color: #fca5a5;
+      background:rgba(239,68,68,.12);
+      color:#fca5a5;
     }
 
     .ch-chip.unknown {
-      background: rgba(148,163,184,.12);
-      color: #cbd5e1;
+      background:rgba(148,163,184,.12);
+      color:#cbd5e1;
     }
 
-    .ch-source-claim {
-      margin-top: 12px;
-      color: #9994ad;
-      font-size: 11px;
-      line-height: 1.5;
+    .ch-intelligence {
+      margin-top:15px;
+      padding:13px;
+      border:1px solid rgba(167,139,250,.17);
+      background:rgba(139,92,246,.055);
+      border-radius:10px;
+    }
+
+    .ch-intelligence-title {
+      color:#c4a7ff;
+      font-size:10px;
+      font-weight:900;
+      letter-spacing:1.1px;
+      margin-bottom:10px;
+    }
+
+    .ch-intelligence-stats {
+      display:flex;
+      flex-wrap:wrap;
+      gap:7px;
+    }
+
+    .ch-source-summary {
+      margin-top:10px;
+      color:#aaa5bb;
+      font-size:11px;
+      line-height:1.6;
+    }
+
+    .ch-latest-source {
+      margin-top:10px;
+      color:#9994ad;
+      font-size:11px;
+      line-height:1.6;
     }
 
     .ch-source-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px 15px;
-      margin-top: 12px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:9px 15px;
+      margin-top:12px;
     }
 
     .ch-source-links a {
-      color: #b9a0ff;
-      font-size: 11px;
-      text-decoration: none;
-      border-bottom: 1px solid rgba(185,160,255,.25);
+      color:#b9a0ff;
+      font-size:11px;
+      text-decoration:none;
+      border-bottom:1px solid rgba(185,160,255,.25);
     }
 
     .ch-source-links a:hover {
-      color: #ffffff;
-      border-color: #ffffff;
+      color:#fff;
+      border-color:#fff;
     }
 
     .ch-copy-button {
-      min-width: 112px;
-      min-height: 44px;
-      padding: 0 18px;
-      border: 1px solid rgba(167,139,250,.55);
-      border-radius: 9px;
-      background: rgba(139,92,246,.13);
-      color: #d7c6ff;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 1px;
-      cursor: pointer;
-      transition: background .2s ease;
+      min-width:112px;
+      min-height:44px;
+      padding:0 18px;
+      border:1px solid rgba(167,139,250,.55);
+      border-radius:9px;
+      background:rgba(139,92,246,.13);
+      color:#d7c6ff;
+      font-size:11px;
+      font-weight:900;
+      letter-spacing:1px;
+      cursor:pointer;
     }
 
     .ch-copy-button:hover {
-      background: rgba(139,92,246,.28);
+      background:rgba(139,92,246,.28);
     }
 
     .ch-game-heading {
-      margin: 18px 0 12px;
-      color: #c4a7ff;
-      font-size: 17px;
-      font-weight: 800;
+      margin:18px 0 12px;
+      color:#c4a7ff;
+      font-size:17px;
+      font-weight:800;
     }
 
     .ch-empty {
-      padding: 22px;
-      border: 1px solid rgba(255,255,255,.1);
-      border-radius: 12px;
-      color: #aaa5b8;
-      background: rgba(255,255,255,.025);
-      font-size: 13px;
-      line-height: 1.6;
+      padding:22px;
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:12px;
+      color:#aaa5b8;
+      background:rgba(255,255,255,.025);
+      font-size:13px;
+      line-height:1.6;
     }
 
     .ch-latest-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      padding: 13px 0;
-      border-bottom: 1px solid rgba(255,255,255,.08);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+      padding:13px 0;
+      border-bottom:1px solid rgba(255,255,255,.08);
     }
 
     .ch-latest-name {
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 14px;
+      color:#fff;
+      font-weight:800;
+      font-size:14px;
     }
 
     .ch-latest-detail {
-      display: block;
-      margin-top: 5px;
-      color: #9691a8;
-      font-size: 11px;
-      line-height: 1.5;
+      display:block;
+      margin-top:5px;
+      color:#9691a8;
+      font-size:11px;
+      line-height:1.5;
     }
 
-    @media(max-width: 640px) {
+    @media(max-width:640px) {
       .ch-code-card {
-        grid-template-columns: 1fr;
-        padding: 18px;
+        grid-template-columns:1fr;
+        padding:18px;
       }
-
-      .ch-code-name {
-        font-size: 22px;
-      }
-
-      .ch-copy-button {
-        width: 100%;
-      }
+      .ch-code-name { font-size:22px; }
+      .ch-copy-button { width:100%; }
     }
   `;
 
@@ -226,21 +245,19 @@ injectCardStyles();
 
 function notify(message) {
   if (!toast) return;
-
   toast.textContent = message;
   toast.classList.add("show");
-
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   }[c]));
 }
 
@@ -252,13 +269,12 @@ function parseDate(value) {
 
 function formatDate(value) {
   const date = parseDate(value);
-
   if (!date) return "Date unavailable";
 
   return date.toLocaleDateString(undefined, {
-    day: "2-digit",
-    month: "short",
-    year: "numeric"
+    day:"2-digit",
+    month:"short",
+    year:"numeric"
   });
 }
 
@@ -268,10 +284,10 @@ async function supabaseGet(path) {
   }
 
   const response = await fetch(`${supabaseUrl}/rest/v1/${path}`, {
-    headers: {
-      apikey: publishableKey,
-      Authorization: `Bearer ${publishableKey}`,
-      Accept: "application/json"
+    headers:{
+      apikey:publishableKey,
+      Authorization:`Bearer ${publishableKey}`,
+      Accept:"application/json"
     }
   });
 
@@ -296,39 +312,67 @@ async function copyCode(code) {
 /* ---------- FALSE POSITIVE FILTER ---------- */
 
 const BLOCKED_CODES = new Set([
-  "code", "codes", "reward", "rewards", "status",
-  "active", "expired", "working", "new", "valid",
-  "inactive", "redeem", "click", "enter", "copy",
-  "paste", "submit", "available", "latest",
-  "description", "screenshot", "image", "source",
-  "official", "unknown", "unconfirmed", "rumoured",
-  "rumored", "confirmed", "developer", "roblox",
-  "game", "games", "free", "freebies", "update",
-  "updates", "date", "table", "rewarddescription",
-  "notconfirmed", "notconfirmedbythedeveloper"
+  "code","codes","reward","rewards","status",
+  "active","expired","working","new","valid",
+  "inactive","redeem","click","enter","copy",
+  "paste","submit","available","latest",
+  "description","screenshot","image","source",
+  "official","unknown","unconfirmed","rumoured",
+  "rumored","confirmed","developer","roblox",
+  "game","games","free","freebies","update",
+  "updates","date","table","rewarddescription",
+  "notconfirmed","notconfirmedbythedeveloper"
 ]);
 
 function isDisplayableCode(code) {
   const value = String(code || "").trim();
-  const normalized = value.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const normalized = value.toLowerCase().replace(/[^a-z0-9]/g,"");
 
-  if (!/^[A-Za-z0-9_]{3,40}$/.test(value)) return false;
-  if (BLOCKED_CODES.has(value.toLowerCase())) return false;
-  if (BLOCKED_CODES.has(normalized)) return false;
-
-  return true;
+  return /^[A-Za-z0-9_]{3,40}$/.test(value) &&
+    !BLOCKED_CODES.has(value.toLowerCase()) &&
+    !BLOCKED_CODES.has(normalized);
 }
 
-/* ---------- SOURCE DATE AND RECENCY ---------- */
+/* ---------- SOURCE INTELLIGENCE ---------- */
+
+function uniqueSources(sources) {
+  const map = new Map();
+
+  (sources || []).forEach(source => {
+    if (!source.source_url) return;
+
+    // Count each source URL once for this code.
+    const key = source.source_url.trim().toLowerCase();
+
+    if (!map.has(key)) {
+      map.set(key,source);
+    } else {
+      const previous = map.get(key);
+
+      // Keep the record with the more useful date/evidence.
+      if (
+        (!previous.published_at && source.published_at) ||
+        (!previous.source_name && source.source_name)
+      ) {
+        map.set(key,{
+          ...previous,
+          ...source
+        });
+      }
+    }
+  });
+
+  return [...map.values()];
+}
 
 function getSourceDate(source) {
   const published = parseDate(source.published_at);
 
   if (published) {
     return {
-      date: published,
-      label: "Source date",
-      type: "published"
+      date:published,
+      label:"Source date",
+      type:"published"
     };
   }
 
@@ -336,16 +380,16 @@ function getSourceDate(source) {
 
   if (discovered) {
     return {
-      date: discovered,
-      label: "Found by Code Hunter",
-      type: "discovered"
+      date:discovered,
+      label:"Found by Code Hunter",
+      type:"discovered"
     };
   }
 
   return {
-    date: null,
-    label: "Date unavailable",
-    type: "unknown"
+    date:null,
+    label:"Date unavailable",
+    type:"unknown"
   };
 }
 
@@ -354,10 +398,10 @@ function getRecency(source) {
 
   if (!info.date || info.type !== "published") {
     return {
-      label: "DATE UNAVAILABLE",
-      className: "unknown",
-      days: null,
-      dateInfo: info
+      label:"DATE UNAVAILABLE",
+      className:"unknown",
+      days:null,
+      dateInfo:info
     };
   }
 
@@ -367,45 +411,38 @@ function getRecency(source) {
   );
 
   if (days <= 30) {
-    return {
-      label: "RECENT",
-      className: "recent",
-      days,
-      dateInfo: info
-    };
+    return {label:"RECENT",className:"recent",days,dateInfo:info};
   }
 
   if (days <= 90) {
-    return {
-      label: "OLDER",
-      className: "older",
-      days,
-      dateInfo: info
-    };
+    return {label:"OLDER",className:"older",days,dateInfo:info};
   }
 
-  return {
-    label: "OUTDATED",
-    className: "outdated",
-    days,
-    dateInfo: info
-  };
+  return {label:"OUTDATED",className:"outdated",days,dateInfo:info};
 }
 
-function getCodeDecision(sources) {
-  const validSources = (sources || [])
-    .filter(source => source.source_url);
+function getSourceIntelligence(sources) {
+  const unique = uniqueSources(sources);
 
-  if (!validSources.length) {
-    return {
-      visible: false,
-      sources: [],
-      newestSource: null,
-      recency: null
-    };
-  }
+  const summary = {
+    total:unique.length,
+    working:0,
+    expired:0,
+    unspecified:0,
+    sources:unique,
+    newestSource:null,
+    recency:null
+  };
 
-  const sorted = [...validSources].sort((a, b) => {
+  unique.forEach(source => {
+    const claim = String(source.source_claim || "unspecified").toLowerCase();
+
+    if (claim === "working") summary.working++;
+    else if (claim === "expired") summary.expired++;
+    else summary.unspecified++;
+  });
+
+  const sorted = [...unique].sort((a,b) => {
     const dateA = getSourceDate(a).date;
     const dateB = getSourceDate(b).date;
 
@@ -416,60 +453,75 @@ function getCodeDecision(sources) {
     return dateB.getTime() - dateA.getTime();
   });
 
-  return {
-    visible: true,
-    sources: sorted,
-    newestSource: sorted[0],
-    recency: getRecency(sorted[0])
-  };
+  summary.newestSource = sorted[0] || null;
+  summary.recency = summary.newestSource
+    ? getRecency(summary.newestSource)
+    : null;
+
+  return summary;
 }
 
-function formatSourceClaim(claim) {
-  const value = String(claim || "unspecified").toLowerCase();
+function sourceIntelligenceHtml(info) {
+  if (!info || !info.total) return "";
 
-  if (value === "working") return "Source reports working";
-  if (value === "expired") return "Source reports expired";
+  return `
+    <div class="ch-intelligence">
+      <div class="ch-intelligence-title">SOURCE INTELLIGENCE</div>
 
-  return "Source status unspecified";
+      <div class="ch-intelligence-stats">
+        <span class="ch-chip">${info.total} UNIQUE SOURCE${info.total === 1 ? "" : "S"}</span>
+        <span class="ch-chip recent">${info.working} WORKING CLAIM${info.working === 1 ? "" : "S"}</span>
+        <span class="ch-chip outdated">${info.expired} EXPIRED CLAIM${info.expired === 1 ? "" : "S"}</span>
+        <span class="ch-chip unknown">${info.unspecified} UNSPECIFIED</span>
+      </div>
+
+      <div class="ch-source-summary">
+        These are website claims, not verified Roblox redemption results.
+      </div>
+
+      ${
+        info.newestSource
+          ? `<div class="ch-latest-source">
+              <strong>Latest available source:</strong>
+              ${escapeHtml(info.newestSource.source_name || "Web source")}
+              · ${escapeHtml(info.recency.label)}
+              · ${escapeHtml(formatDate(info.newestSource.published_at))}
+            </div>`
+          : ""
+      }
+    </div>
+  `;
 }
 
 function sourceLinksHtml(sources) {
-  return (sources || [])
-    .filter(source => source.source_url)
-    .map(source => `
-      <a href="${escapeHtml(source.source_url)}"
-         target="_blank"
-         rel="noopener noreferrer">
-        ${escapeHtml(source.source_name || "View source")} ↗
-      </a>
-    `)
-    .join("");
+  return uniqueSources(sources).map(source => `
+    <a href="${escapeHtml(source.source_url)}"
+       target="_blank"
+       rel="noopener noreferrer">
+      ${escapeHtml(source.source_name || "View source")} ↗
+    </a>
+  `).join("");
 }
 
-function recencyChip(decision) {
-  if (!decision?.recency) return "";
+function getCodeDecision(sources) {
+  const intelligence = getSourceIntelligence(sources);
 
-  const r = decision.recency;
-  let label = r.label;
-
-  if (r.days !== null) {
-    label += ` · ${r.days} DAYS`;
-  }
-
-  return `<span class="ch-chip ${r.className}">${escapeHtml(label)}</span>`;
+  return {
+    visible:intelligence.total > 0,
+    intelligence
+  };
 }
 
-/* ---------- CODE RESULT CARD ---------- */
+/* ---------- CODE CARD ---------- */
 
 function codeCard(code) {
   if (!isDisplayableCode(code.code)) return null;
 
   const decision = getCodeDecision(code.code_sources);
-
   if (!decision.visible) return null;
 
-  const newest = decision.newestSource;
-  const sources = decision.sources;
+  const info = decision.intelligence;
+  const newest = info.newestSource;
 
   const row = document.createElement("article");
   row.className = "ch-code-card";
@@ -478,7 +530,16 @@ function codeCard(code) {
     <div class="ch-code-main">
       <div class="ch-code-top">
         <div class="ch-code-name">${escapeHtml(code.code)}</div>
-        ${recencyChip(decision)}
+
+        ${
+          info.recency
+            ? `<span class="ch-chip ${info.recency.className}">
+                ${escapeHtml(info.recency.label)}
+                ${info.recency.days !== null ? ` · ${info.recency.days} DAYS` : ""}
+              </span>`
+            : ""
+        }
+
         <span class="ch-chip unknown">
           ${escapeHtml(code.status || "unverified")}
         </span>
@@ -497,32 +558,24 @@ function codeCard(code) {
         </span>
       </div>
 
-      ${
-        newest
-          ? `<div class="ch-source-claim">
-              Latest source: ${escapeHtml(newest.source_name || "Web source")}
-              · ${escapeHtml(formatSourceClaim(newest.source_claim))}
-              · ${escapeHtml(formatDate(newest.published_at))}
-            </div>`
-          : ""
-      }
+      ${sourceIntelligenceHtml(info)}
 
-      <div class="ch-source-links">${sourceLinksHtml(sources)}</div>
+      <div class="ch-source-links">
+        ${sourceLinksHtml(info.sources)}
+      </div>
     </div>
 
-    <button class="ch-copy-button" type="button">
-      COPY CODE
-    </button>
+    <button class="ch-copy-button" type="button">COPY CODE</button>
   `;
 
-  row.querySelector(".ch-copy-button").addEventListener("click", () => {
+  row.querySelector(".ch-copy-button").addEventListener("click",() => {
     copyCode(code.code);
   });
 
   return row;
 }
 
-/* ---------- GAME SEARCH ---------- */
+/* ---------- SEARCH ---------- */
 
 async function searchGame(name) {
   const term = name.trim();
@@ -536,22 +589,18 @@ async function searchGame(name) {
   if (!results || !list || !title) return;
 
   title.innerHTML = `${escapeHtml(term.toUpperCase())} <span>CODES</span>`;
-
   list.innerHTML = `<div class="ch-empty">Searching Code Hunter database...</div>`;
 
   results.hidden = false;
-  results.scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
+  results.scrollIntoView({behavior:"smooth",block:"start"});
 
   try {
-    const pattern = `*${term.replace(/[,*()]/g, " ").trim()}*`;
+    const pattern = `*${term.replace(/[,*()]/g," ").trim()}*`;
 
     const gameParams = new URLSearchParams({
-      select: "id,name,slug,description",
-      or: `(name.ilike.${pattern},slug.ilike.${pattern})`,
-      limit: "10"
+      select:"id,name,slug,description",
+      or:`(name.ilike.${pattern},slug.ilike.${pattern})`,
+      limit:"10"
     });
 
     const games = await supabaseGet(`games?${gameParams}`);
@@ -562,7 +611,7 @@ async function searchGame(name) {
       list.innerHTML = `
         <div class="ch-empty">
           <strong>NO GAME FOUND</strong><br>
-          This game is not in our database yet. Paste its Roblox game URL above to register it.
+          Paste its Roblox game URL above to register it.
         </div>
       `;
       return;
@@ -578,9 +627,9 @@ async function searchGame(name) {
       list.appendChild(heading);
 
       const params = new URLSearchParams({
-        select: "id,game_id,code,reward_description,status,first_seen_at,last_seen_at,code_sources(source_type,source_name,source_url,evidence_summary,published_at,discovered_at,source_claim)",
-        game_id: `eq.${game.id}`,
-        order: "last_seen_at.desc.nullslast,first_seen_at.desc.nullslast"
+        select:"id,game_id,code,reward_description,status,first_seen_at,last_seen_at,code_sources(source_type,source_name,source_url,evidence_summary,published_at,discovered_at,source_claim)",
+        game_id:`eq.${game.id}`,
+        order:"last_seen_at.desc.nullslast,first_seen_at.desc.nullslast"
       });
 
       const codes = await supabaseGet(`redeem_codes?${params}`);
@@ -590,15 +639,16 @@ async function searchGame(name) {
         getCodeDecision(code.code_sources).visible
       );
 
-      const invalidOrHidden = codes.length - validCodes.length;
-      hiddenCount += invalidOrHidden;
+      hiddenCount += codes.length - validCodes.length;
 
-      validCodes.sort((a, b) => {
-        const decisionA = getCodeDecision(a.code_sources);
-        const decisionB = getCodeDecision(b.code_sources);
+      validCodes.sort((a,b) => {
+        const ia = getCodeDecision(a.code_sources).intelligence;
+        const ib = getCodeDecision(b.code_sources).intelligence;
 
-        const dateA = getSourceDate(decisionA.newestSource).date;
-        const dateB = getSourceDate(decisionB.newestSource).date;
+        const dateA = ia.newestSource
+          ? getSourceDate(ia.newestSource).date : null;
+        const dateB = ib.newestSource
+          ? getSourceDate(ib.newestSource).date : null;
 
         if (!dateA && !dateB) return 0;
         if (!dateA) return 1;
@@ -623,9 +673,7 @@ async function searchGame(name) {
       });
     }
 
-    notify(
-      `Found ${visibleCount} code(s). ${hiddenCount} invalid or source-less record(s) hidden.`
-    );
+    notify(`Found ${visibleCount} code(s). ${hiddenCount} invalid or source-less record(s) hidden.`);
 
   } catch (error) {
     console.error(error);
@@ -645,20 +693,15 @@ async function searchGame(name) {
 
 function getGameName(record) {
   if (!record.games) return "Roblox game";
-
-  if (Array.isArray(record.games)) {
-    return record.games[0]?.name || "Roblox game";
-  }
-
+  if (Array.isArray(record.games)) return record.games[0]?.name || "Roblox game";
   return record.games.name || "Roblox game";
 }
 
 function latestUpdateCard(record) {
   if (!isDisplayableCode(record.code)) return null;
 
-  const decision = getCodeDecision(record.code_sources);
-
-  if (!decision.visible) return null;
+  const info = getSourceIntelligence(record.code_sources);
+  if (!info.total) return null;
 
   const row = document.createElement("div");
   row.className = "ch-latest-item";
@@ -668,14 +711,15 @@ function latestUpdateCard(record) {
       <span class="ch-latest-name">${escapeHtml(record.code)}</span>
       <small class="ch-latest-detail">
         ${escapeHtml(getGameName(record))}
-        · ${escapeHtml(decision.recency.label)}
+        · ${info.total} source(s)
+        · ${info.working} working claim(s)
         · ${escapeHtml(record.reward_description || "Reward details unavailable")}
       </small>
     </div>
     <button class="ch-copy-button" type="button">COPY</button>
   `;
 
-  row.querySelector("button").addEventListener("click", () => {
+  row.querySelector("button").addEventListener("click",() => {
     copyCode(record.code);
   });
 
@@ -685,15 +729,13 @@ function latestUpdateCard(record) {
 async function loadLatestUpdates() {
   if (!latestUpdatesList) return;
 
-  latestUpdatesList.innerHTML = `
-    <div class="ch-empty">Loading latest discoveries...</div>
-  `;
+  latestUpdatesList.innerHTML = `<div class="ch-empty">Loading latest discoveries...</div>`;
 
   try {
     const params = new URLSearchParams({
-      select: "code,reward_description,first_seen_at,last_seen_at,games(name),code_sources(source_claim,source_name,source_url,published_at,discovered_at)",
-      order: "last_seen_at.desc.nullslast",
-      limit: "100"
+      select:"code,reward_description,first_seen_at,last_seen_at,games(name),code_sources(source_claim,source_name,source_url,published_at,discovered_at)",
+      order:"last_seen_at.desc.nullslast",
+      limit:"100"
     });
 
     const records = await supabaseGet(`redeem_codes?${params}`);
@@ -701,14 +743,16 @@ async function loadLatestUpdates() {
     const validRecords = records
       .filter(record =>
         isDisplayableCode(record.code) &&
-        getCodeDecision(record.code_sources).visible
+        getSourceIntelligence(record.code_sources).total > 0
       )
-      .sort((a, b) => {
-        const da = getCodeDecision(a.code_sources);
-        const db = getCodeDecision(b.code_sources);
+      .sort((a,b) => {
+        const ia = getSourceIntelligence(a.code_sources);
+        const ib = getSourceIntelligence(b.code_sources);
 
-        const dateA = getSourceDate(da.newestSource).date;
-        const dateB = getSourceDate(db.newestSource).date;
+        const dateA = ia.newestSource
+          ? getSourceDate(ia.newestSource).date : null;
+        const dateB = ib.newestSource
+          ? getSourceDate(ib.newestSource).date : null;
 
         if (!dateA && !dateB) return 0;
         if (!dateA) return 1;
@@ -716,14 +760,12 @@ async function loadLatestUpdates() {
 
         return dateB.getTime() - dateA.getTime();
       })
-      .slice(0, 8);
+      .slice(0,8);
 
     latestUpdatesList.innerHTML = "";
 
     if (!validRecords.length) {
-      latestUpdatesList.innerHTML = `
-        <div class="ch-empty">No discoveries available yet.</div>
-      `;
+      latestUpdatesList.innerHTML = `<div class="ch-empty">No discoveries available yet.</div>`;
       return;
     }
 
@@ -733,7 +775,7 @@ async function loadLatestUpdates() {
     });
 
   } catch (error) {
-    console.error("Latest updates error:", error);
+    console.error("Latest updates error:",error);
 
     latestUpdatesList.innerHTML = `
       <div class="ch-empty">
@@ -745,15 +787,13 @@ async function loadLatestUpdates() {
 
 /* ---------- ROBLOX URL PROCESSING ---------- */
 
-function showUrlProcessingMessage(message, type = "loading") {
+function showUrlProcessingMessage(message,type="loading") {
   if (!urlProcessResult) return;
-
-  const symbol = type === "error" ? "!" : "⌕";
 
   urlProcessResult.hidden = false;
   urlProcessResult.innerHTML = `
     <div class="ch-empty">
-      <strong>${symbol} ${type === "error" ? "ERROR" : "PROCESSING"}</strong><br>
+      <strong>${type === "error" ? "ERROR" : "PROCESSING"}</strong><br>
       ${escapeHtml(message)}
     </div>
   `;
@@ -768,11 +808,9 @@ function showAlreadyRegistered(data) {
   urlProcessResult.innerHTML = `
     <div class="ch-empty">
       <strong>GAME ALREADY REGISTERED</strong><br>
-      ${escapeHtml(gameName)}
-      <br><br>
+      ${escapeHtml(gameName)}<br><br>
       Place ID: ${escapeHtml(data.place_id)}<br>
-      Universe ID: ${escapeHtml(data.universe_id)}
-      <br><br>
+      Universe ID: ${escapeHtml(data.universe_id)}<br><br>
       This game is already in our database.
       <br><br>
       <button class="ch-copy-button" type="button" id="searchExistingGame">
@@ -781,7 +819,7 @@ function showAlreadyRegistered(data) {
     </div>
   `;
 
-  document.getElementById("searchExistingGame")?.addEventListener("click", () => {
+  document.getElementById("searchExistingGame")?.addEventListener("click",() => {
     if (input) input.value = gameName;
     searchGame(gameName);
   });
@@ -814,7 +852,7 @@ function showUrlProcessingSuccess(data) {
     </div>
   `;
 
-  document.getElementById("viewProcessedGame")?.addEventListener("click", () => {
+  document.getElementById("viewProcessedGame")?.addEventListener("click",() => {
     if (input) input.value = gameName;
     searchGame(gameName);
   });
@@ -831,7 +869,7 @@ async function processRobloxUrl(rawUrl) {
   }
 
   if (!supabaseUrl || !publishableKey) {
-    showUrlProcessingMessage("Supabase configuration is missing.", "error");
+    showUrlProcessingMessage("Supabase configuration is missing.","error");
     return;
   }
 
@@ -840,24 +878,17 @@ async function processRobloxUrl(rawUrl) {
   try {
     parsedUrl = new URL(url);
   } catch {
-    showUrlProcessingMessage("Invalid Roblox URL.", "error");
+    showUrlProcessingMessage("Invalid Roblox URL.","error");
     return;
   }
 
-  const allowedHosts = [
-    "roblox.com",
-    "www.roblox.com",
-    "m.roblox.com"
-  ];
+  const allowedHosts = ["roblox.com","www.roblox.com","m.roblox.com"];
 
   if (
     !allowedHosts.includes(parsedUrl.hostname.toLowerCase()) ||
     !/^\/games\/\d+/i.test(parsedUrl.pathname)
   ) {
-    showUrlProcessingMessage(
-      "Please use a standard Roblox game URL.",
-      "error"
-    );
+    showUrlProcessingMessage("Please use a standard Roblox game URL.","error");
     return;
   }
 
@@ -871,31 +902,24 @@ async function processRobloxUrl(rawUrl) {
   showUrlProcessingMessage("Identifying Roblox game and searching for codes...");
 
   try {
-    const response = await fetch(
-      `${supabaseUrl}${URL_PROCESSOR_ENDPOINT}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: publishableKey,
-          Authorization: `Bearer ${publishableKey}`,
-          Origin: window.location.origin
-        },
-        body: JSON.stringify({ url })
-      }
-    );
+    const response = await fetch(`${supabaseUrl}${URL_PROCESSOR_ENDPOINT}`,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        apikey:publishableKey,
+        Authorization:`Bearer ${publishableKey}`,
+        Origin:window.location.origin
+      },
+      body:JSON.stringify({url})
+    });
 
     const text = await response.text();
-
     let data;
 
     try {
       data = JSON.parse(text);
     } catch {
-      data = {
-        success: false,
-        error: text || "Unreadable server response."
-      };
+      data = {success:false,error:text || "Unreadable server response."};
     }
 
     if (!response.ok || !data.success) {
@@ -918,13 +942,8 @@ async function processRobloxUrl(rawUrl) {
     await loadLatestUpdates();
 
   } catch (error) {
-    console.error("Roblox URL processing error:", error);
-
-    showUrlProcessingMessage(
-      error.message || "Could not connect to the URL processor.",
-      "error"
-    );
-
+    console.error("Roblox URL processing error:",error);
+    showUrlProcessingMessage(error.message || "Could not connect to URL processor.","error");
     notify("Could not connect to the URL processor.");
 
   } finally {
@@ -940,21 +959,21 @@ async function processRobloxUrl(rawUrl) {
 /* ---------- EVENT LISTENERS ---------- */
 
 if (form) {
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit",event => {
     event.preventDefault();
     searchGame(input.value);
   });
 }
 
 if (robloxUrlForm) {
-  robloxUrlForm.addEventListener("submit", event => {
+  robloxUrlForm.addEventListener("submit",event => {
     event.preventDefault();
     processRobloxUrl(robloxGameUrl.value);
   });
 }
 
 document.querySelectorAll(".game-card").forEach(card => {
-  card.addEventListener("click", () => {
+  card.addEventListener("click",() => {
     if (input) input.value = card.dataset.game;
     searchGame(card.dataset.game);
   });
@@ -963,14 +982,10 @@ document.querySelectorAll(".game-card").forEach(card => {
 const clearResultsButton = document.getElementById("clearResults");
 
 if (clearResultsButton) {
-  clearResultsButton.addEventListener("click", () => {
+  clearResultsButton.addEventListener("click",() => {
     if (results) results.hidden = true;
     if (input) input.value = "";
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
+    window.scrollTo({top:0,behavior:"smooth"});
   });
 }
 
@@ -982,18 +997,14 @@ if (clearResultsButton) {
   try {
     await supabaseGet("games?select=id&limit=1");
 
-    if (status) {
-      status.innerHTML = "<i></i> DATABASE CONNECTED";
-    }
+    if (status) status.innerHTML = "<i></i> DATABASE CONNECTED";
 
     await loadLatestUpdates();
 
   } catch (error) {
-    console.error("Supabase connection check:", error);
+    console.error("Supabase connection check:",error);
 
-    if (status) {
-      status.innerHTML = "<i></i> DATABASE SETUP";
-    }
+    if (status) status.innerHTML = "<i></i> DATABASE SETUP";
 
     if (latestUpdatesList) {
       latestUpdatesList.innerHTML = `
