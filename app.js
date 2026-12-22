@@ -41,18 +41,205 @@ function escapeHtml(value) {
   }[c]));
 }
 
-function formatDate(value) {
-  if (!value) return "Not recorded";
-
+function parseDate(value) {
+  if (!value) return null;
   const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
 
-  if (Number.isNaN(date.getTime())) return "Not recorded";
+function formatDate(value) {
+  const date = parseDate(value);
+  if (!date) return "Date unavailable";
 
   return date.toLocaleDateString(undefined, {
     day: "2-digit",
     month: "short",
     year: "numeric"
   });
+}
+
+/*
+ * Source date priority:
+ * 1. published_at = date supplied by the source/search provider.
+ * 2. discovered_at = date Code Hunter recorded the source.
+ *
+ * discovered_at is NOT treated as an article update date.
+ */
+function getSourceDate(source) {
+  const published = parseDate(source.published_at);
+
+  if (published) {
+    return {
+      date: published,
+      label: "Source date",
+      type: "published"
+    };
+  }
+
+  const discovered = parseDate(source.discovered_at);
+
+  if (discovered) {
+    return {
+      date: discovered,
+      label: "Found by Code Hunter",
+      type: "discovered"
+    };
+  }
+
+  return {
+    date: null,
+    label: "Date unavailable",
+    type: "unknown"
+  };
+}
+
+function getRecency(source) {
+  const sourceDate = getSourceDate(source);
+
+  if (!sourceDate.date) {
+    return {
+      label: "Date unavailable",
+      className: "recency-unknown",
+      days: null,
+      dateInfo: sourceDate
+    };
+  }
+
+  // Only a source-provided date is used to classify article recency.
+  if (sourceDate.type !== "published") {
+    return {
+      label: "Date unavailable",
+      className: "recency-unknown",
+      days: null,
+      dateInfo: sourceDate
+    };
+  }
+
+  const days = Math.max(
+    0,
+    Math.floor((Date.now() - sourceDate.date.getTime()) / 86400000)
+  );
+
+  if (days <= 30) {
+    return {
+      label: "Recent",
+      className: "recency-recent",
+      days,
+      dateInfo: sourceDate
+    };
+  }
+
+  if (days <= 90) {
+    return {
+      label: "Older",
+      className: "recency-older",
+      days,
+      dateInfo: sourceDate
+    };
+  }
+
+  return {
+    label: "Outdated",
+    className: "recency-outdated",
+    days,
+    dateInfo: sourceDate
+  };
+}
+
+/*
+ * Display policy:
+ * - Do not hide a code just because one source says expired.
+ * - Show records that have at least one source.
+ * - Rank codes using the newest available source date.
+ * - Source claims remain evidence, not redemption verification.
+ */
+function getCodeDecision(sources) {
+  const validSources = (sources || []).filter(source => source.source_url);
+
+  if (!validSources.length) {
+    return {
+      visible: false,
+      sources: [],
+      newestSource: null,
+      recency: null
+    };
+  }
+
+  const sortedSources = [...validSources].sort((a, b) => {
+    const dateA = getSourceDate(a).date;
+    const dateB = getSourceDate(b).date;
+
+    if (!dateA && !dateB) return 0;
+    if (!dateA) return 1;
+    if (!dateB) return -1;
+
+    return dateB.getTime() - dateA.getTime();
+  });
+
+  const newestSource = sortedSources[0];
+
+  return {
+    visible: true,
+    sources: sortedSources,
+    newestSource,
+    recency: getRecency(newestSource)
+  };
+}
+
+function formatSourceClaim(claim) {
+  const value = String(claim || "unspecified").toLowerCase();
+
+  if (value === "working") return "Source reports working";
+  if (value === "expired") return "Source reports expired";
+
+  return "Source status unspecified";
+}
+
+function sourceLinksHtml(sources) {
+  return (sources || [])
+    .filter(source => source.source_url)
+    .map(source => {
+      const label = source.source_name || "Source";
+      const claim = formatSourceClaim(source.source_claim);
+
+      return `
+        <a class="source-link"
+           href="${escapeHtml(source.source_url)}"
+           target="_blank"
+           rel="noopener noreferrer"
+           title="${escapeHtml(claim)}">
+          ${escapeHtml(label)} ↗
+        </a>
+      `;
+    })
+    .join(" ");
+}
+
+function recencyHtml(decision) {
+  if (!decision || !decision.recency) return "";
+
+  const recency = decision.recency;
+  const sourceDate = recency.dateInfo;
+
+  let detail = recency.label;
+
+  if (recency.days !== null) {
+    detail += ` · ${recency.days} day(s) ago`;
+  }
+
+  if (sourceDate.date) {
+    detail += ` · ${sourceDate.label}: ${formatDate(sourceDate.date)}`;
+  }
+
+  return `
+    <span class="recency-label ${recency.className}">
+      ${escapeHtml(detail)}
+    </span>
+  `;
+}
+
+function formatDateLabel(value) {
+  return formatDate(value);
 }
 
 async function supabaseGet(path) {
@@ -86,68 +273,13 @@ async function copyCode(code) {
   }
 }
 
-/*
- * Source-based display policy:
- * - At least one working source: show.
- * - Working + expired: show with review warning.
- * - Expired only, unspecified only, or no source: hide.
- *
- * This does not modify database status or verification fields.
- */
-function getSourceDecision(sources) {
-  const claims = (sources || [])
-    .map(source => String(source.source_claim || "unspecified").toLowerCase());
-
-  const hasWorking = claims.includes("working");
-  const hasExpired = claims.includes("expired");
-
-  if (!claims.length) {
-    return { visible: false, mixed: false };
-  }
-
-  if (!hasWorking) {
-    return { visible: false, mixed: false };
-  }
-
-  return {
-    visible: true,
-    mixed: hasExpired
-  };
-}
-
-function sourceLinksHtml(sources) {
-  return (sources || [])
-    .filter(source => source.source_url)
-    .map(source => {
-      const claim = String(source.source_claim || "unspecified").toLowerCase();
-      const label = source.source_name || source.source_type || "Source";
-      const claimLabel = claim === "working"
-        ? "Working source"
-        : claim === "expired"
-          ? "Expired source"
-          : "Unclassified source";
-
-      return `
-        <a class="source-link"
-           href="${escapeHtml(source.source_url)}"
-           target="_blank"
-           rel="noopener noreferrer"
-           title="${escapeHtml(claimLabel)}">
-          ${escapeHtml(label)} ↗
-        </a>
-      `;
-    })
-    .join(" ");
-}
-
 function codeCard(code) {
-  const sources = code.code_sources || [];
-  const decision = getSourceDecision(sources);
+  const decision = getCodeDecision(code.code_sources);
 
   if (!decision.visible) return null;
 
-  const firstSeen = formatDate(code.first_seen_at);
-  const lastSeen = formatDate(code.last_seen_at);
+  const sources = decision.sources;
+  const newestSource = decision.newestSource;
   const sourceLinks = sourceLinksHtml(sources);
 
   const row = document.createElement("div");
@@ -156,18 +288,29 @@ function codeCard(code) {
   row.innerHTML = `
     <div class="code-token">
       ${escapeHtml(code.code)}
-      ${decision.mixed
-        ? '<small class="code-meta">Mixed source claims — review recommended</small>'
-        : ""}
+      ${recencyHtml(decision)}
     </div>
 
     <div class="code-desc">
       ${escapeHtml(code.reward_description || "Reward details not provided")}
 
       <small class="code-meta">
-        Date added: ${escapeHtml(firstSeen)}
-        · Last updated: ${escapeHtml(lastSeen)}
+        Database status: ${escapeHtml(code.status || "unverified")}
       </small>
+
+      <small class="code-meta">
+        First discovered: ${escapeHtml(formatDateLabel(code.first_seen_at))}
+        · Last discovered: ${escapeHtml(formatDateLabel(code.last_seen_at))}
+      </small>
+
+      ${
+        newestSource
+          ? `<small class="code-meta">
+              Latest source: ${escapeHtml(newestSource.source_name || "Web source")}
+              · ${escapeHtml(formatSourceClaim(newestSource.source_claim))}
+            </small>`
+          : ""
+      }
 
       ${sourceLinks ? `<div class="source-links">${sourceLinks}</div>` : ""}
     </div>
@@ -193,13 +336,12 @@ function getGameName(record) {
 }
 
 function latestUpdateCard(record) {
-  const sources = record.code_sources || [];
-  const decision = getSourceDecision(sources);
+  const decision = getCodeDecision(record.code_sources);
 
   if (!decision.visible) return null;
 
   const gameName = getGameName(record);
-  const date = formatDate(record.last_seen_at || record.first_seen_at);
+  const newestSource = decision.newestSource;
 
   const row = document.createElement("div");
   row.className = "update-row";
@@ -210,12 +352,12 @@ function latestUpdateCard(record) {
       <b>${escapeHtml(record.code)}</b>
       <small>
         ${escapeHtml(gameName)}
-        · Updated ${escapeHtml(date)}
+        · ${escapeHtml(decision.recency.label)}
+        ${newestSource
+          ? ` · ${escapeHtml(newestSource.source_name || "Source")}`
+          : ""}
         ${record.reward_description
           ? ` · ${escapeHtml(record.reward_description)}`
-          : ""}
-        ${decision.mixed
-          ? " · Mixed source claims — review recommended"
           : ""}
       </small>
     </div>
@@ -227,6 +369,25 @@ function latestUpdateCard(record) {
   });
 
   return row;
+}
+
+function compareCodeRecency(a, b) {
+  const decisionA = getCodeDecision(a.code_sources);
+  const decisionB = getCodeDecision(b.code_sources);
+
+  const dateA = decisionA.newestSource
+    ? getSourceDate(decisionA.newestSource).date
+    : null;
+
+  const dateB = decisionB.newestSource
+    ? getSourceDate(decisionB.newestSource).date
+    : null;
+
+  if (!dateA && !dateB) return 0;
+  if (!dateA) return 1;
+  if (!dateB) return -1;
+
+  return dateB.getTime() - dateA.getTime();
 }
 
 async function loadLatestUpdates() {
@@ -244,26 +405,27 @@ async function loadLatestUpdates() {
 
   try {
     const params = new URLSearchParams({
-      select: "code,reward_description,first_seen_at,last_seen_at,games(name),code_sources(source_claim,source_name,source_url)",
+      select: "code,reward_description,first_seen_at,last_seen_at,games(name),code_sources(source_claim,source_name,source_url,published_at,discovered_at)",
       order: "last_seen_at.desc.nullslast,first_seen_at.desc.nullslast",
-      limit: "40"
+      limit: "100"
     });
 
     const records = await supabaseGet(`redeem_codes?${params}`);
 
-    latestUpdatesList.innerHTML = "";
-
     const visibleRecords = records
-      .filter(record => getSourceDecision(record.code_sources).visible)
+      .filter(record => getCodeDecision(record.code_sources).visible)
+      .sort(compareCodeRecency)
       .slice(0, 8);
+
+    latestUpdatesList.innerHTML = "";
 
     if (!visibleRecords.length) {
       latestUpdatesList.innerHTML = `
         <div class="update-row">
           <span class="update-symbol purple">⌕</span>
           <div>
-            <b>No supported discoveries yet</b>
-            <small>Codes with a working source claim will appear here.</small>
+            <b>No discoveries available yet</b>
+            <small>New records will appear here after research.</small>
           </div>
         </div>
       `;
@@ -350,16 +512,16 @@ async function searchGame(name) {
       list.appendChild(heading);
 
       const codeParams = new URLSearchParams({
-        select: "id,game_id,code,reward_description,first_seen_at,last_seen_at,code_sources(source_type,source_name,source_url,evidence_summary,published_at,discovered_at,source_claim)",
+        select: "id,game_id,code,reward_description,status,first_seen_at,last_seen_at,code_sources(source_type,source_name,source_url,evidence_summary,published_at,discovered_at,source_claim)",
         game_id: `eq.${game.id}`,
         order: "last_seen_at.desc.nullslast,first_seen_at.desc.nullslast"
       });
 
       const codes = await supabaseGet(`redeem_codes?${codeParams}`);
 
-      const visibleCodes = codes.filter(code =>
-        getSourceDecision(code.code_sources).visible
-      );
+      const visibleCodes = codes
+        .filter(code => getCodeDecision(code.code_sources).visible)
+        .sort(compareCodeRecency);
 
       totalVisible += visibleCodes.length;
       totalHidden += codes.length - visibleCodes.length;
@@ -369,8 +531,7 @@ async function searchGame(name) {
         empty.className = "code-item";
         empty.innerHTML = `
           <div class="code-desc">
-            No codes with a working source claim are currently available.
-            Previously discovered records are retained but hidden when their sources are expired or unclassified.
+            No source records are available for this game yet.
           </div>
         `;
         list.appendChild(empty);
@@ -383,7 +544,7 @@ async function searchGame(name) {
     }
 
     notify(
-      `Found ${totalVisible} supported code(s). ${totalHidden} record(s) hidden by source filtering.`
+      `Found ${totalVisible} code(s) with sources. ${totalHidden} record(s) without sources hidden.`
     );
 
   } catch (error) {
@@ -441,9 +602,7 @@ function showAlreadyRegistered(data) {
       <div class="code-desc">
         This game is already available in our database.
         You don't need to submit this URL again.
-        <small class="code-meta">
-          No new research was started.
-        </small>
+        <small class="code-meta">No new research was started.</small>
       </div>
       <button class="copy-button" type="button" id="searchExistingGame">
         SEARCH ${escapeHtml(gameName.toUpperCase())}
@@ -502,14 +661,14 @@ function showUrlProcessingSuccess(data) {
 
     <div class="code-item">
       <div class="code-desc">
-        ${escapeHtml(research.note || "Only candidates identified in working sections are imported. New codes remain unverified.")}
+        ${escapeHtml(research.note || "New codes remain unverified until redemption is tested.")}
       </div>
     </div>
 
     <div class="code-item">
       <div class="code-desc">
         Your game has been processed. Search for
-        <strong>${escapeHtml(gameName)}</strong> to view supported discoveries.
+        <strong>${escapeHtml(gameName)}</strong> to view discoveries.
       </div>
       <button class="copy-button" type="button" id="viewProcessedGame">
         VIEW CODES
@@ -538,10 +697,7 @@ async function processRobloxUrl(rawUrl) {
   }
 
   if (!supabaseUrl || !publishableKey) {
-    showUrlProcessingMessage(
-      "Supabase configuration is missing.",
-      "error"
-    );
+    showUrlProcessingMessage("Supabase configuration is missing.", "error");
     return;
   }
 
